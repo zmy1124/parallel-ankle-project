@@ -1,0 +1,25 @@
+# Local Python environment, build products, and caches
+/venv/
+/build/
+/build_validation/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local snapshots and machine-specific QA files
+/backup/
+/qa/
+/results/preview.png
+/results/report_preview.png
+*.log
+MUJOCO_LOG.TXT
+
+# The original STL set is unused by the schematic model. Keep it local until
+# its provenance and redistribution rights are confirmed by the project owner.
+/model/meshes/
+
+# Editor / operating-system state
+.DS_Store
+.idea/
+.vscode/

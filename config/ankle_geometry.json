@@ -1,0 +1,22 @@
+{
+  "name": "Custom humanoid parallel ankle",
+  "provenance": "Connection points copied unchanged from original src/CustomParallelAnkle.cpp; no new CAD calibration provided.",
+  "units": {"length": "m", "angle": "rad", "torque": "N m"},
+  "rotation": "Ry(pitch) @ Rx(roll)",
+  "left": [
+    {"name": "upper", "A": [-0.003, -0.043, 0.27668], "B0": [-0.05764, -0.053, 0.27637], "C0": [-0.05464, -0.03748, 0.0]},
+    {"name": "lower", "A": [0.006, 0.043, 0.16368], "B0": [-0.06089, 0.053, 0.16341], "C0": [-0.05464, 0.03748, 0.0]}
+  ],
+  "right_mirror": [1, -1, 1],
+  "motor_directions": {"L": [-1, 1], "R": [1, -1]},
+  "assumed_limits_rad": {"pitch": [-0.8, 0.8], "roll": [-0.4, 0.4], "motor": [-1.5, 1.5]},
+  "simulation_assumptions": {
+    "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
+    "timestep_s": 0.001, "gravity": [0, 0, -9.81],
+    "foot_mass_kg": 0.3, "foot_com_m": [-0.02, 0, -0.01], "foot_inertia_kg_m2": [0.001, 0.001, 0.001],
+    "pitch_mass_kg": 0.05, "crank_mass_kg": 0.2, "rod_mass_kg": 0.05,
+    "joint_damping": 0.5, "motor_damping": 1.0, "motor_armature": 0.01,
+    "kp": 250.0, "kd": 5.0, "motor_torque_limit_Nm": 20.0,
+    "closure_solref": [0.002, 1], "closure_solimp": [0.999, 0.9999, 0.001]
+  }
+}

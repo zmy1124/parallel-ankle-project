@@ -1,0 +1,43 @@
+# 小论文图表与代码交接
+
+## 建议使用的范围
+
+这份材料适合论文中的“并联脚踝运动学建模与仿真验证”部分。方法基础是 Zhou 与 Tsagarakis（2018）的解析逆解、雅可比和 Newton 正解；本项目把原有自研连接点几何接入统一的 Python/C++ 解算器和双脚闭链 MuJoCo 模型。**替换几何参数及绘制曲线不是新的解算理论。**
+
+建议选择 `results/paper/` 的四张图和量化表。图1解释非线性电机映射，图2展示工作空间，图3展示动态仿真跟踪，图4补充初始化和假设参数误差的影响。每张图都提供 PDF 和 PNG，数值、图注与误差定义见 [自动生成的小论文摘要](../results/paper/paper_summary.md)。
+
+## 最短复现流程
+
+在 Ubuntu 安装 `cmake`、C++ 编译器、Eigen3 和 Python venv 后：
+
+```bash
+python3 -m venv venv
+venv/bin/python -m pip install -r requirements-validation.txt
+./run_validation.sh
+```
+
+这一命令重新生成几何头、C++ 共享库、数学检查、MuJoCo 动态轨迹、常规报告、论文图和表。运行成功时 `results/metrics.json` 中 `all_checks_passed` 为 `true`。无显示器可使用 EGL；不需要交互窗口。图表单独重绘可运行 `venv/bin/python scripts/make_paper_figures.py`，它读取当前 `results/` 下的 CSV 和指标，并检查配置哈希。
+
+几何唯一来源是 [ankle_geometry.json](../config/ankle_geometry.json)。改动后请重新执行完整验证，再取新的图和表。不要只替换论文中的数字而留着旧图。
+
+## 结果的含义
+
+- 2050 个位姿的 IK→FK 误差是**数学回环**；C++/Python 比较是同一方法的实现一致性。二者都不代表实机精度。
+- 图3是固定小腿、四个主动电机的 MuJoCo 闭链动力学积分。质量、惯量、控制增益、角度和力矩限位均为仿真假设，足部无接触载荷。
+- 图4左侧只比较同一个 Newton 求解器的冷启动和上一帧初始化，不能写成“新算法优于某论文”。
+- 图4右侧的高斯扰动幅度是为了演示模型参数误差的影响；它不是样机加工公差、标定结果或可靠性区间。
+- 右脚完全由左脚 Y 镜像生成。左右脚结果一致不能描述为两套独立实物实验。
+- 图2的绿色区域是几何与**假设角度限位**共同得到的区域。尚未纳入机械止挡、球铰摆角、自碰撞、电机真实约束。
+
+如果后续取得 CAD 装配与编码器零位，应先核对模型几何、旋转方向和装配模式。如果取得台架日志，使用独立测量的足部 Pitch/Roll 比较 FK，注明采样频率、同步方法、测试姿态和载荷，再把图3的“仿真跟踪”与实机曲线分开陈述。
+
+## 参考来源
+
+- [Zhou and Tsagarakis, *On the Comprehensive Kinematics Analysis of a Humanoid Parallel Ankle Mechanism*, 2018](https://doi.org/10.1115/1.4040886)：本项目运动学方法基础。
+- [RRGGZZ/parallel-ankle-sim](https://github.com/RRGGZZ/parallel-ankle-sim)：共享解算与仿真验证流程的参考。
+- [RoboParty/roboparty_inference](https://github.com/Roboparty/roboparty_inference/blob/master/src/utils/decouple_rpo.cpp)：关节/电机位置、速度、力矩接口的参考。
+- [IHMC joint-pair kinematics](https://github.com/ihmcrobotics/ihmc-robotics-tools/tree/develop/ihmc-robotics-tools/src/joint-kinematics/java/us/ihmc/robotics/kinematics/jointPair)：收敛控制、运行状态和传动映射的扩展参考。
+- [Gepetto/toolbox-parallel-robots](https://github.com/Gepetto/toolbox-parallel-robots)：通用闭链对照方法的扩展参考。
+- [MuJoCo equality/connect 文档](https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-connect)：仿真闭链端点定义。
+
+本仓库没有直接复制上面第三方项目的源文件。原始 STL 留在本机，未纳入 Git。项目尚未确定对外发布许可；若计划公开 GitHub 仓库，请项目负责人先核对几何与结果的公开范围，并选择许可方式。
