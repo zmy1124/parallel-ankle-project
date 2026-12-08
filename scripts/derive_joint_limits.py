@@ -152,13 +152,15 @@ def plot(states, axis, boxes, old, output):
     plt.close(fig)
 
 
-def write_report(output, snapshot, motor_bounds, summaries, common_boxes, recommended, old):
+def write_report(output, snapshot, motor_bounds, summaries, common_boxes, recommended,
+                 motor_only_example, old):
     data = {'source': snapshot['source'], 'source_sha256': snapshot['source_sha256'],
             'project_config_sha256': hashlib.sha256((ROOT/'config/ankle_geometry.json').read_bytes()).hexdigest(),
             'motor_bounds_rad': motor_bounds, 'motor_bounds_status': 'unverified simulation assumption',
             'derivation': 'q in URDF box, analytic home-branch IK exists, and both motors lie within bounds',
             'sides': summaries, 'common_centered_boxes': common_boxes,
-            'recommended_simulation_box_check': recommended}
+            'recommended_simulation_box_check': recommended,
+            'motor_only_counterexample': motor_only_example}
     (output/'motor_to_joint_metrics.json').write_text(json.dumps(data, indent=2, ensure_ascii=False)+'\n')
     left = summaries['L']
     lines = ['# 电机角度范围反推脚踝关节工作区域', '',
@@ -166,6 +168,11 @@ def write_report(output, snapshot, motor_bounds, summaries, common_boxes, recomm
              '`{q ∈ xcbot URDF 关节盒 | IK(q) 存在且两电机均在 [-1.5,1.5] rad}`。',
              '电机 ±1.5 rad 来自原项目控制范围，**尚未证实为实机机械可达范围**；'
              '没有计入球铰摆角、碰撞、减速器或真实编码器零位。', '',
+             '仅凭电机角范围无法推出唯一的全局关节机械限位：'
+             f'例如令 Pitch=0、Roll=π rad，左脚电机角约为 '
+             f'`[{motor_only_example["L"][0]:.3f}, {motor_only_example["L"][1]:.3f}] rad`，'
+             '仍处于假设范围内，但足部已经翻转，不能当作实机可用姿态。'
+             '因此下面的“反推”明确限定在 xcbot URDF 的候选关节方框内。', '',
              '![从电机约束反推的关节可行域](fig6_motor_to_joint.png)', '',
              '## 直接结论', '',
              f'- 左脚 {left["sample_count"]:,} 个 URDF 姿态网格点中，'
@@ -224,10 +231,12 @@ def main():
     pitch_abs = common_boxes['preserve_urdf_pitch']['pitch_abs_rad']
     roll_abs = float(np.floor((common_boxes['preserve_urdf_pitch']['roll_abs_rad']-.005)*100)/100)
     recommended = check_recommended_box(ankle, motor_bounds, pitch_abs, roll_abs)
+    motor_only_example = {side: ankle.ik([0., np.pi], side).tolist() for side in ('L', 'R')}
     output = args.output.resolve()/'paper'
     output.mkdir(parents=True, exist_ok=True)
     plot(states, axis, common_boxes, ankle.config['assumed_limits_rad'], output)
     write_report(output, snapshot, motor_bounds, summaries, common_boxes, recommended,
+                 motor_only_example,
                  ankle.config['assumed_limits_rad'])
     print(f'Motor-to-joint: {output}; common full-pitch Roll ±'
           f'{common_boxes["preserve_urdf_pitch"]["roll_abs_rad"]:.3f} rad '
