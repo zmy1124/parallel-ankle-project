@@ -2,7 +2,9 @@ import sys,unittest
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'python'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from CustomParallelAnkle import CustomParallelAnkle,KinematicsError
+from derive_joint_limits import rear_motor_bounds
 from cpp_bridge import CppAnkle
 from ankle_simulation import AnkleSimulation,mujoco
 
@@ -21,6 +23,27 @@ class AnkleTests(unittest.TestCase):
                 h=1e-6
                 Jfd=np.column_stack([(self.a.ik(q+np.eye(2)[j]*h,side)-self.a.ik(q-np.eye(2)[j]*h,side))/(2*h) for j in range(2)])
                 np.testing.assert_allclose(self.a.jacobian(q,side),Jfd,atol=1e-7,rtol=0)
+
+    def test_rearward_crank_design_bounds(self):
+        for side in ('L','R'):
+            bounds, tilts = rear_motor_bounds(self.a,side)
+            np.testing.assert_allclose(self.a.ik([0.,0.],side),[0.,0.],atol=1e-12)
+            self.assertLess(max(abs(np.array(tilts))),.5)
+            A,B0,_,_=self.a.geometry[side]
+            for i,(lower,upper) in enumerate(bounds):
+                self.assertLessEqual(max(abs(lower),abs(upper)),np.pi/2+1e-12)
+                self.assertLessEqual(lower,0.)
+                self.assertGreaterEqual(upper,0.)
+                v=B0[i]-A[i]
+                for motor in (lower,0.,upper):
+                    theta=motor/self.a.directions[side][i]
+                    x=v[0]*np.cos(theta)+v[2]*np.sin(theta)
+                    self.assertLessEqual(x,1e-12)
+        # The raw +90° command would put this slightly tilted crank in front.
+        A,B0,_,_=self.a.geometry['L']
+        v=B0[0]-A[0]
+        theta=(np.pi/2)/self.a.directions['L'][0]
+        self.assertGreater(v[0]*np.cos(theta)+v[2]*np.sin(theta),0.)
 
     def test_cross_language_and_power(self):
         rng=np.random.default_rng(4)
