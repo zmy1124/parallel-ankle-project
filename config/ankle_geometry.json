@@ -10,6 +10,13 @@
   "right_mirror": [1, -1, 1],
   "motor_directions": {"L": [-1, 1], "R": [1, -1]},
   "assumed_limits_rad": {"pitch": [-0.8, 0.8], "roll": [-0.4, 0.4], "motor": [-1.5, 1.5]},
+  "xcbot_urdf_joint_limits_rad": {
+    "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
+    "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
+    "description": "Serial-model revolute joint limits, not measured parallel-ankle mechanical stops. Pitch axis +Y, roll axis +X; both sides use Ry(pitch) Rx(roll).",
+    "L": {"pitch": [-0.8, 0.8], "roll": [-0.8, 0.8]},
+    "R": {"pitch": [-0.8, 0.8], "roll": [-0.8, 0.8]}
+  },
   "simulation_assumptions": {
     "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
     "timestep_s": 0.001, "gravity": [0, 0, -9.81],

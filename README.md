@@ -3,7 +3,7 @@
 本项目沿用已有自研机构的连接点坐标，将 Zhou / Tsagarakis（2018）的解析逆解、几何雅可比和 Newton–Raphson 正解接入双脚 MuJoCo 闭链模型，并导出可复现的数值与动力学结果。
 
 - **查看结果**：[可视化报告](results/report.html)、[中文实验报告](results/report.md)、[真实仿真动画](results/simulation.gif)。
-- **小论文素材**：[四张论文图（PDF/PNG）和可引用数据](results/paper/paper_summary.md)、[交接说明](paper/HANDOFF.md)。图表由 `scripts/make_paper_figures.py` 从实验数据生成。
+- **小论文素材**：[五张论文图（PDF/PNG）和可引用数据](results/paper/paper_summary.md)、[xcbot 关节限位到电机范围](results/paper/xcbot_joint_to_motor.md)、[交接说明](paper/HANDOFF.md)。图表由 `scripts/make_paper_figures.py` 与 `scripts/analyze_xcbot_limits.py` 生成。
 - **重新生成全部结果**：在本目录运行 `./run_validation.sh`。
 - **桌面交互**：运行 `./run_interactive.sh`。会打开 MuJoCo 视窗和滑块面板。
 - **无窗口演示**：`./run_interactive.sh --headless --duration 2`。
@@ -83,6 +83,8 @@ FK 按论文思路迭代 `q <- q - solve(J, IK(q)-m)`，并增加步长限制与
 
 当前不包含接触、自碰撞、关节止挡、齿隙、结构弹性、编码器噪声或制造误差。固定小腿也不是全身承重工况。因此，不应把约 `1e-11 rad` 的数学一致性误差或亚微米的数值闭链残差当作实机精度。电机力矩结果是该假设台架的需求，不是机器人承载能力。
 
+**与 xcbot 的关节限位对照：**`xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf` 中左右脚 Pitch、Roll 均为 `[-0.8,0.8] rad`，轴方向分别为 +Y、+X。项目目前用于自动测试、交互滑块和动态轨迹检查的矩形仍是旧界面的 Pitch ±0.8、Roll ±0.4 rad；电机 ±1.5 rad 也只是原项目控制范围。没有直接把 xcbot 的整个关节角矩形作为并联脚踝的可用区域，因为其中存在解析 IK 不可达点及超出假设电机角度范围的点。[图5与四电机区间](results/paper/xcbot_joint_to_motor.md)将三者分开表示。仓库保存了 URDF 限位值及来源哈希，克隆后无需依赖 xcbot 工作区即可重算。
+
 现有 `model/meshes/*.STL` 未提供可靠的装配变换和质量属性，未将其强行配准；可视化采用与连接点严格一致的杆件和足板示意模型。
 
 ## 4. 四组轨迹与量化检查
@@ -158,7 +160,7 @@ ANKLE_PYTHON=/path/to/python ./run_validation.sh
 ./run_validation.sh --duration 12
 ```
 
-`run_validation.sh` 还会更新 `results/paper/` 中的四张论文用 PDF/PNG、映射 CSV、误差敏感性 CSV 和中文图注。仅想从已有 CSV 重绘论文图时运行 `venv/bin/python scripts/make_paper_figures.py`。`--output` 可传自定义结果目录。
+`run_validation.sh` 还会更新 `results/paper/` 中的五张论文用 PDF/PNG、映射 CSV、误差敏感性 CSV、xcbot 电机角范围及中文图注。仅想从已有 CSV 重绘前四张图时运行 `venv/bin/python scripts/make_paper_figures.py`；单独计算图5时运行 `venv/bin/python scripts/analyze_xcbot_limits.py`。后者可用 `--urdf /path/to/xcbot_v14.urdf` 额外核对源 URDF。`--output` 可传自定义结果目录。
 
 本目录已整理为本地 Git 仓库，默认分支 `main`。虚拟环境、构建目录及原始备份不入库。原始 `model/meshes/` STL 没有用于此仿真，且来源/再发布权限尚未核实，所以留在本机并由 `.gitignore` 排除。GitHub 远程仓库地址和许可方式由项目负责人在推送前确定。
 

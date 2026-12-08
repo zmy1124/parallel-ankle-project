@@ -1,0 +1,221 @@
+{
+  "project_config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
+  "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
+  "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
+  "verified_urdf": null,
+  "joint_limits_rad": {
+    "L": {
+      "pitch": [
+        -0.8,
+        0.8
+      ],
+      "roll": [
+        -0.8,
+        0.8
+      ]
+    },
+    "R": {
+      "pitch": [
+        -0.8,
+        0.8
+      ],
+      "roll": [
+        -0.8,
+        0.8
+      ]
+    }
+  },
+  "motor_limit_assumption_rad": [
+    -1.5,
+    1.5
+  ],
+  "motor_envelopes_are": "sampled IK projections over geometrically reachable poses",
+  "sides": {
+    "L": {
+      "grid_size_per_axis": 1401,
+      "grid_step_deg": {
+        "pitch": 0.06548089087209233,
+        "roll": 0.06548089087209233
+      },
+      "joint_samples": 1962801,
+      "geometrically_reachable": 1939928,
+      "geometrically_unreachable": 22873,
+      "reachable_within_assumed_motor_limit": 1938189,
+      "reachable_exceeding_assumed_motor_limit": 1739,
+      "intervals": [
+        {
+          "side": "L",
+          "motor": "upper",
+          "min_rad": -1.6568629138371458,
+          "max_rad": 1.5012713564211806,
+          "min_deg": -94.93125219461622,
+          "max_deg": 86.01651262681399,
+          "at_min_joint_deg": [
+            43.87219688430304,
+            -43.54479242994257
+          ],
+          "at_max_joint_deg": [
+            -45.31277648348911,
+            33.1988116721517
+          ]
+        },
+        {
+          "side": "L",
+          "motor": "lower",
+          "min_rad": -1.0972495790196355,
+          "max_rad": 0.9920698137063297,
+          "min_deg": -62.867769950331436,
+          "max_deg": 56.841413307702524,
+          "at_min_joint_deg": [
+            -45.836623610465864,
+            -45.836623610465864
+          ],
+          "at_max_joint_deg": [
+            45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ]
+    },
+    "R": {
+      "grid_size_per_axis": 1401,
+      "grid_step_deg": {
+        "pitch": 0.06548089087209233,
+        "roll": 0.06548089087209233
+      },
+      "joint_samples": 1962801,
+      "geometrically_reachable": 1939928,
+      "geometrically_unreachable": 22873,
+      "reachable_within_assumed_motor_limit": 1938189,
+      "reachable_exceeding_assumed_motor_limit": 1739,
+      "intervals": [
+        {
+          "side": "R",
+          "motor": "upper",
+          "min_rad": -1.5012713564211806,
+          "max_rad": 1.6568629138371458,
+          "min_deg": -86.01651262681399,
+          "max_deg": 94.93125219461622,
+          "at_min_joint_deg": [
+            -45.31277648348911,
+            -33.1988116721517
+          ],
+          "at_max_joint_deg": [
+            43.87219688430304,
+            43.54479242994257
+          ]
+        },
+        {
+          "side": "R",
+          "motor": "lower",
+          "min_rad": -0.9920698137063297,
+          "max_rad": 1.0972495790196355,
+          "min_deg": -56.841413307702524,
+          "max_deg": 62.867769950331436,
+          "at_min_joint_deg": [
+            45.836623610465864,
+            -45.836623610465864
+          ],
+          "at_max_joint_deg": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ]
+    }
+  },
+  "previous_demo_box_sides": {
+    "L": {
+      "grid_size_per_axis": 1401,
+      "grid_step_deg": {
+        "pitch": 0.06548089087209233,
+        "roll": 0.032740445436046164
+      },
+      "joint_samples": 1962801,
+      "geometrically_reachable": 1962801,
+      "geometrically_unreachable": 0,
+      "reachable_within_assumed_motor_limit": 1962801,
+      "reachable_exceeding_assumed_motor_limit": 0,
+      "intervals": [
+        {
+          "side": "L",
+          "motor": "upper",
+          "min_rad": -1.1135159276015916,
+          "max_rad": 1.1432312926300705,
+          "min_deg": -63.79976307216613,
+          "max_deg": 65.50232807498861,
+          "at_min_joint_deg": [
+            45.836623610465864,
+            -22.918311805232932
+          ],
+          "at_max_joint_deg": [
+            -45.836623610465864,
+            22.918311805232932
+          ]
+        },
+        {
+          "side": "L",
+          "motor": "lower",
+          "min_rad": -0.8440901469968018,
+          "max_rad": 0.8135082849013866,
+          "min_deg": -48.362802951494004,
+          "max_deg": 46.6105913237756,
+          "at_min_joint_deg": [
+            -45.836623610465864,
+            -22.918311805232932
+          ],
+          "at_max_joint_deg": [
+            45.836623610465864,
+            22.918311805232932
+          ]
+        }
+      ]
+    },
+    "R": {
+      "grid_size_per_axis": 1401,
+      "grid_step_deg": {
+        "pitch": 0.06548089087209233,
+        "roll": 0.032740445436046164
+      },
+      "joint_samples": 1962801,
+      "geometrically_reachable": 1962801,
+      "geometrically_unreachable": 0,
+      "reachable_within_assumed_motor_limit": 1962801,
+      "reachable_exceeding_assumed_motor_limit": 0,
+      "intervals": [
+        {
+          "side": "R",
+          "motor": "upper",
+          "min_rad": -1.1432312926300705,
+          "max_rad": 1.1135159276015916,
+          "min_deg": -65.50232807498861,
+          "max_deg": 63.79976307216613,
+          "at_min_joint_deg": [
+            -45.836623610465864,
+            -22.918311805232932
+          ],
+          "at_max_joint_deg": [
+            45.836623610465864,
+            22.918311805232932
+          ]
+        },
+        {
+          "side": "R",
+          "motor": "lower",
+          "min_rad": -0.8135082849013866,
+          "max_rad": 0.8440901469968018,
+          "min_deg": -46.6105913237756,
+          "max_deg": 48.362802951494004,
+          "at_min_joint_deg": [
+            45.836623610465864,
+            -22.918311805232932
+          ],
+          "at_max_joint_deg": [
+            -45.836623610465864,
+            22.918311805232932
+          ]
+        }
+      ]
+    }
+  }
+}

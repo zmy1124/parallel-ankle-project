@@ -1,6 +1,6 @@
 {
-  "source_config_sha256": "1d1ade657d1aec90170e2518c5ae69ec94ab073fea7646ba1879eacf11fadb38",
-  "source_validation_generated_utc": "2026-12-07T12:30:32.887740+00:00",
+  "source_config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
+  "source_validation_generated_utc": "2026-12-08T09:39:33.969477+00:00",
   "scope": "left ankle; right ankle is a perfect Y-mirror in the current model",
   "solver_comparison": {
     "cold_iterations": [

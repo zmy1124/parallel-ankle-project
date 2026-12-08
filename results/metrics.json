@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-07T12:30:32.887740+00:00",
+  "generated_utc": "2026-12-08T09:39:33.969477+00:00",
   "environment": {
     "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
     "numpy": "2.4.4",
@@ -82,6 +82,31 @@
         1.5
       ]
     },
+    "xcbot_urdf_joint_limits_rad": {
+      "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
+      "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
+      "description": "Serial-model revolute joint limits, not measured parallel-ankle mechanical stops. Pitch axis +Y, roll axis +X; both sides use Ry(pitch) Rx(roll).",
+      "L": {
+        "pitch": [
+          -0.8,
+          0.8
+        ],
+        "roll": [
+          -0.8,
+          0.8
+        ]
+      },
+      "R": {
+        "pitch": [
+          -0.8,
+          0.8
+        ],
+        "roll": [
+          -0.8,
+          0.8
+        ]
+      }
+    },
     "simulation_assumptions": {
       "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
       "timestep_s": 0.001,
@@ -121,7 +146,7 @@
       ]
     }
   },
-  "config_sha256": "1d1ade657d1aec90170e2518c5ae69ec94ab073fea7646ba1879eacf11fadb38",
+  "config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
   "kinematics": {
     "samples": 2050,
     "successful": 2050,
@@ -176,16 +201,16 @@
     ],
     "runtime_non_realtime_benchmark": {
       "python_ik_one_ankle": {
-        "median_us": 22.5295,
-        "p95_us": 23.73755
+        "median_us": 22.7365,
+        "p95_us": 24.323549999999997
       },
       "python_fk_cold_one_ankle": {
-        "median_us": 438.08050000000003,
-        "p95_us": 461.166
+        "median_us": 438.7765,
+        "p95_us": 463.407
       },
       "cpp_ik_qvt_both_ankles_via_ctypes": {
-        "median_us": 8.342,
-        "p95_us": 8.671199999999999
+        "median_us": 8.58,
+        "p95_us": 9.14015
       }
     }
   },

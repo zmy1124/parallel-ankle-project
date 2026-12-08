@@ -37,4 +37,6 @@
 
 扰动实验先用带扰动的“真实几何”生成电机角，再用名义几何做 FK；误差是估计姿态与生成姿态之间的二维角度向量范数。它说明模型参数误差的影响，不预测当前样机精度。
 
+图5：xcbot URDF 关节限位映射到电机角度的图和表，见 `xcbot_joint_to_motor.md`；它由 `scripts/analyze_xcbot_limits.py` 单独生成。
+
 图中的 PDF 是可缩放的矢量文件；PNG 用于预览。修改几何或仿真设置后运行 `./run_validation.sh` 重新生成全部结果。
