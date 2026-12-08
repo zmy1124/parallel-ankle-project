@@ -14,3 +14,4 @@ MUJOCO_GL="${MUJOCO_GL:-egl}" "$PYTHON_BIN" -m unittest discover -s tests -v
 MUJOCO_GL="${MUJOCO_GL:-egl}" "$PYTHON_BIN" scripts/run_validation.py "$@"
 "$PYTHON_BIN" scripts/make_paper_figures.py "$@"
 "$PYTHON_BIN" scripts/analyze_xcbot_limits.py "$@"
+"$PYTHON_BIN" scripts/derive_joint_limits.py "$@"

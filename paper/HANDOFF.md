@@ -4,7 +4,7 @@
 
 这份材料适合论文中的“并联脚踝运动学建模与仿真验证”部分。方法基础是 Zhou 与 Tsagarakis（2018）的解析逆解、雅可比和 Newton 正解；本项目把原有自研连接点几何接入统一的 Python/C++ 解算器和双脚闭链 MuJoCo 模型。**替换几何参数及绘制曲线不是新的解算理论。**
 
-建议选择 `results/paper/` 的图表和量化表。图1解释非线性电机映射，图2展示原项目假设工作空间，图3展示动态仿真跟踪，图4补充初始化和假设参数误差的影响，图5对照 xcbot URDF 的关节限位与映射后的四个电机角范围。每张图都提供 PDF 和 PNG。前四张的数值与图注见[自动生成的小论文摘要](../results/paper/paper_summary.md)，图5见[xcbot 限位说明](../results/paper/xcbot_joint_to_motor.md)。
+建议选择 `results/paper/` 的图表和量化表。图1解释非线性电机映射，图2展示原项目假设工作空间，图3展示动态仿真跟踪，图4补充初始化和假设参数误差的影响，图5对照 xcbot URDF 的关节限位与映射后的四个电机角范围，图6反向展示电机角度约束下的二维关节可行域与中心矩形。每张图都提供 PDF 和 PNG。前四张的数值与图注见[自动生成的小论文摘要](../results/paper/paper_summary.md)，图5见[xcbot 限位说明](../results/paper/xcbot_joint_to_motor.md)，图6见[电机反推关节限位说明](../results/paper/motor_to_joint.md)。
 
 ## 最短复现流程
 
@@ -16,7 +16,7 @@ venv/bin/python -m pip install -r requirements-validation.txt
 ./run_validation.sh
 ```
 
-这一命令重新生成几何头、C++ 共享库、数学检查、MuJoCo 动态轨迹、常规报告、论文图和表。运行成功时 `results/metrics.json` 中 `all_checks_passed` 为 `true`。无显示器可使用 EGL；不需要交互窗口。图表单独重绘可运行 `venv/bin/python scripts/make_paper_figures.py`，它读取当前 `results/` 下的 CSV 和指标，并检查配置哈希。
+这一命令重新生成几何头、C++ 共享库、数学检查、MuJoCo 动态轨迹、常规报告、论文图和表。运行成功时 `results/metrics.json` 中 `all_checks_passed` 为 `true`。无显示器可使用 EGL；不需要交互窗口。前四张图单独重绘可运行 `venv/bin/python scripts/make_paper_figures.py`；图5、图6分别运行 `scripts/analyze_xcbot_limits.py` 与 `scripts/derive_joint_limits.py`。
 
 几何唯一来源是 [ankle_geometry.json](../config/ankle_geometry.json)。改动后请重新执行完整验证，再取新的图和表。不要只替换论文中的数字而留着旧图。
 
@@ -29,6 +29,7 @@ venv/bin/python -m pip install -r requirements-validation.txt
 - 右脚完全由左脚 Y 镜像生成。左右脚结果一致不能描述为两套独立实物实验。
 - 图2的绿色区域是几何与**假设角度限位**共同得到的区域。尚未纳入机械止挡、球铰摆角、自碰撞、电机真实约束。
 - xcbot v14 URDF 中 Pitch/Roll 均为 ±0.8 rad，原项目演示框是 ±0.8/±0.4 rad。URDF 使用串联关节表述；其四角不全满足当前并联几何。图5的电机区间是 IK 在可达姿态上的逐轴投影，来自约 0.066° 步长的扫描，**不是电机机械止挡**。
+- 图6以假设电机 ±1.5 rad 为约束，在 URDF 方框内反推零位装配分支的关节可行域。Pitch、Roll 的单轴投影均为 ±0.8 rad，但不能组成全可达方框；保留 Pitch ±0.8 rad 时，双脚共同中心矩形的 Roll 半宽约 0.570 rad。若用独立仿真限位，可暂取 ±0.56 rad 并保留采样余量。未取得实测电机角度与球铰/碰撞数据前，不应把它写作实机机械限位。
 
 如果后续取得 CAD 装配与编码器零位，应先核对模型几何、旋转方向和装配模式。如果取得台架日志，使用独立测量的足部 Pitch/Roll 比较 FK，注明采样频率、同步方法、测试姿态和载荷，再把图3的“仿真跟踪”与实机曲线分开陈述。
 

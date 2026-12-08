@@ -1,0 +1,199 @@
+{
+  "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
+  "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
+  "project_config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
+  "motor_bounds_rad": [
+    -1.5,
+    1.5
+  ],
+  "motor_bounds_status": "unverified simulation assumption",
+  "derivation": "q in URDF box, analytic home-branch IK exists, and both motors lie within bounds",
+  "sides": {
+    "L": {
+      "sample_count": 1962801,
+      "grid_step_rad": 0.0011428571428571122,
+      "ik_unreachable": 22873,
+      "ik_reachable_but_motor_exceeded": 1739,
+      "feasible_count": 1938189,
+      "feasible_fraction": 0.9874607767165393,
+      "joint_axis_projections_rad": {
+        "pitch": [
+          -0.8,
+          0.8
+        ],
+        "roll": [
+          -0.8,
+          0.8
+        ]
+      },
+      "centered_boxes": {
+        "maximum_area": {
+          "pitch_abs_rad": 0.6605714285714286,
+          "roll_abs_rad": 0.7062857142857144,
+          "pitch_abs_deg": 37.84795492407038,
+          "roll_abs_deg": 40.46719055895415,
+          "grid_points_in_box": 1431209
+        },
+        "preserve_urdf_pitch": {
+          "pitch_abs_rad": 0.8,
+          "roll_abs_rad": 0.5702857142857143,
+          "pitch_abs_deg": 45.836623610465864,
+          "roll_abs_deg": 32.674964545174944,
+          "grid_points_in_box": 1399599
+        },
+        "preserve_urdf_roll": {
+          "pitch_abs_rad": 0.5737142857142858,
+          "roll_abs_rad": 0.8,
+          "pitch_abs_deg": 32.87140721779124,
+          "roll_abs_deg": 45.836623610465864,
+          "grid_points_in_box": 1408005
+        }
+      },
+      "urdf_corners": [
+        {
+          "pitch_rad": -0.8,
+          "roll_rad": -0.8,
+          "status": "within_motor",
+          "motor_rad": [
+            0.4019938250117656,
+            -1.0972495790196346
+          ]
+        },
+        {
+          "pitch_rad": -0.8,
+          "roll_rad": 0.8,
+          "status": "ik_unreachable",
+          "motor_rad": null
+        },
+        {
+          "pitch_rad": 0.8,
+          "roll_rad": -0.8,
+          "status": "ik_unreachable",
+          "motor_rad": null
+        },
+        {
+          "pitch_rad": 0.8,
+          "roll_rad": 0.8,
+          "status": "within_motor",
+          "motor_rad": [
+            -0.3662534813225813,
+            0.9920698137063297
+          ]
+        }
+      ]
+    },
+    "R": {
+      "sample_count": 1962801,
+      "grid_step_rad": 0.0011428571428571122,
+      "ik_unreachable": 22873,
+      "ik_reachable_but_motor_exceeded": 1739,
+      "feasible_count": 1938189,
+      "feasible_fraction": 0.9874607767165393,
+      "joint_axis_projections_rad": {
+        "pitch": [
+          -0.8,
+          0.8
+        ],
+        "roll": [
+          -0.8,
+          0.8
+        ]
+      },
+      "centered_boxes": {
+        "maximum_area": {
+          "pitch_abs_rad": 0.6605714285714286,
+          "roll_abs_rad": 0.7062857142857144,
+          "pitch_abs_deg": 37.84795492407038,
+          "roll_abs_deg": 40.46719055895415,
+          "grid_points_in_box": 1431209
+        },
+        "preserve_urdf_pitch": {
+          "pitch_abs_rad": 0.8,
+          "roll_abs_rad": 0.5702857142857143,
+          "pitch_abs_deg": 45.836623610465864,
+          "roll_abs_deg": 32.674964545174944,
+          "grid_points_in_box": 1399599
+        },
+        "preserve_urdf_roll": {
+          "pitch_abs_rad": 0.5737142857142858,
+          "roll_abs_rad": 0.8,
+          "pitch_abs_deg": 32.87140721779124,
+          "roll_abs_deg": 45.836623610465864,
+          "grid_points_in_box": 1408005
+        }
+      },
+      "urdf_corners": [
+        {
+          "pitch_rad": -0.8,
+          "roll_rad": -0.8,
+          "status": "ik_unreachable",
+          "motor_rad": null
+        },
+        {
+          "pitch_rad": -0.8,
+          "roll_rad": 0.8,
+          "status": "within_motor",
+          "motor_rad": [
+            -0.4019938250117656,
+            1.0972495790196346
+          ]
+        },
+        {
+          "pitch_rad": 0.8,
+          "roll_rad": -0.8,
+          "status": "within_motor",
+          "motor_rad": [
+            0.3662534813225813,
+            -0.9920698137063297
+          ]
+        },
+        {
+          "pitch_rad": 0.8,
+          "roll_rad": 0.8,
+          "status": "ik_unreachable",
+          "motor_rad": null
+        }
+      ]
+    }
+  },
+  "common_centered_boxes": {
+    "maximum_area": {
+      "pitch_abs_rad": 0.6605714285714286,
+      "roll_abs_rad": 0.7062857142857144,
+      "pitch_abs_deg": 37.84795492407038,
+      "roll_abs_deg": 40.46719055895415,
+      "grid_points_in_box": 1431209
+    },
+    "preserve_urdf_pitch": {
+      "pitch_abs_rad": 0.8,
+      "roll_abs_rad": 0.5702857142857143,
+      "pitch_abs_deg": 45.836623610465864,
+      "roll_abs_deg": 32.674964545174944,
+      "grid_points_in_box": 1399599
+    },
+    "preserve_urdf_roll": {
+      "pitch_abs_rad": 0.5737142857142858,
+      "roll_abs_rad": 0.8,
+      "pitch_abs_deg": 32.87140721779124,
+      "roll_abs_deg": 45.836623610465864,
+      "grid_points_in_box": 1408005
+    }
+  },
+  "recommended_simulation_box_check": {
+    "pitch_abs_rad": 0.8,
+    "roll_abs_rad": 0.56,
+    "grid_size_per_axis": 2001,
+    "sides": {
+      "L": {
+        "samples": 4004001,
+        "passing": 4004001,
+        "max_abs_motor_rad": 1.4156694239488736
+      },
+      "R": {
+        "samples": 4004001,
+        "passing": 4004001,
+        "max_abs_motor_rad": 1.4156694239488736
+      }
+    }
+  }
+}

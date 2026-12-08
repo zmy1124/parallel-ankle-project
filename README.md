@@ -3,7 +3,7 @@
 本项目沿用已有自研机构的连接点坐标，将 Zhou / Tsagarakis（2018）的解析逆解、几何雅可比和 Newton–Raphson 正解接入双脚 MuJoCo 闭链模型，并导出可复现的数值与动力学结果。
 
 - **查看结果**：[可视化报告](results/report.html)、[中文实验报告](results/report.md)、[真实仿真动画](results/simulation.gif)。
-- **小论文素材**：[五张论文图（PDF/PNG）和可引用数据](results/paper/paper_summary.md)、[xcbot 关节限位到电机范围](results/paper/xcbot_joint_to_motor.md)、[交接说明](paper/HANDOFF.md)。图表由 `scripts/make_paper_figures.py` 与 `scripts/analyze_xcbot_limits.py` 生成。
+- **小论文素材**：[论文图（PDF/PNG）和可引用数据](results/paper/paper_summary.md)、[xcbot 关节限位到电机范围](results/paper/xcbot_joint_to_motor.md)、[电机范围反推关节可行域](results/paper/motor_to_joint.md)、[交接说明](paper/HANDOFF.md)。图表由 `scripts/make_paper_figures.py`、`scripts/analyze_xcbot_limits.py` 与 `scripts/derive_joint_limits.py` 生成。
 - **重新生成全部结果**：在本目录运行 `./run_validation.sh`。
 - **桌面交互**：运行 `./run_interactive.sh`。会打开 MuJoCo 视窗和滑块面板。
 - **无窗口演示**：`./run_interactive.sh --headless --duration 2`。
@@ -84,6 +84,8 @@ FK 按论文思路迭代 `q <- q - solve(J, IK(q)-m)`，并增加步长限制与
 当前不包含接触、自碰撞、关节止挡、齿隙、结构弹性、编码器噪声或制造误差。固定小腿也不是全身承重工况。因此，不应把约 `1e-11 rad` 的数学一致性误差或亚微米的数值闭链残差当作实机精度。电机力矩结果是该假设台架的需求，不是机器人承载能力。
 
 **与 xcbot 的关节限位对照：**`xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf` 中左右脚 Pitch、Roll 均为 `[-0.8,0.8] rad`，轴方向分别为 +Y、+X。项目目前用于自动测试、交互滑块和动态轨迹检查的矩形仍是旧界面的 Pitch ±0.8、Roll ±0.4 rad；电机 ±1.5 rad 也只是原项目控制范围。没有直接把 xcbot 的整个关节角矩形作为并联脚踝的可用区域，因为其中存在解析 IK 不可达点及超出假设电机角度范围的点。[图5与四电机区间](results/paper/xcbot_joint_to_motor.md)将三者分开表示。仓库保存了 URDF 限位值及来源哈希，克隆后无需依赖 xcbot 工作区即可重算。
+
+将假设电机 ±1.5 rad 反推到 URDF 关节方框后，两个关节的**逐轴投影**仍为 ±0.8 rad，但边角并非全部可行；见[图6与双脚共同的安全矩形](results/paper/motor_to_joint.md)。在当前几何及采样分辨率下，保持 Pitch ±0.8 rad 时，Roll 的中心矩形上限约为 ±0.570 rad；若需要一个带网格余量的仿真关节限位，可暂用 Roll ±0.56 rad。此结果是仿真假设，不是实机限位，也没有自动改写 xcbot URDF 或本项目已有的演示范围。
 
 现有 `model/meshes/*.STL` 未提供可靠的装配变换和质量属性，未将其强行配准；可视化采用与连接点严格一致的杆件和足板示意模型。
 
