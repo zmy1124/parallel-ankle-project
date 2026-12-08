@@ -1,0 +1,360 @@
+{
+  "generated_utc": "2026-12-07T12:30:32.887740+00:00",
+  "environment": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "numpy": "2.4.4",
+    "mujoco": "3.8.0",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "config": {
+    "name": "Custom humanoid parallel ankle",
+    "provenance": "Connection points copied unchanged from original src/CustomParallelAnkle.cpp; no new CAD calibration provided.",
+    "units": {
+      "length": "m",
+      "angle": "rad",
+      "torque": "N m"
+    },
+    "rotation": "Ry(pitch) @ Rx(roll)",
+    "left": [
+      {
+        "name": "upper",
+        "A": [
+          -0.003,
+          -0.043,
+          0.27668
+        ],
+        "B0": [
+          -0.05764,
+          -0.053,
+          0.27637
+        ],
+        "C0": [
+          -0.05464,
+          -0.03748,
+          0.0
+        ]
+      },
+      {
+        "name": "lower",
+        "A": [
+          0.006,
+          0.043,
+          0.16368
+        ],
+        "B0": [
+          -0.06089,
+          0.053,
+          0.16341
+        ],
+        "C0": [
+          -0.05464,
+          0.03748,
+          0.0
+        ]
+      }
+    ],
+    "right_mirror": [
+      1,
+      -1,
+      1
+    ],
+    "motor_directions": {
+      "L": [
+        -1,
+        1
+      ],
+      "R": [
+        1,
+        -1
+      ]
+    },
+    "assumed_limits_rad": {
+      "pitch": [
+        -0.8,
+        0.8
+      ],
+      "roll": [
+        -0.4,
+        0.4
+      ],
+      "motor": [
+        -1.5,
+        1.5
+      ]
+    },
+    "simulation_assumptions": {
+      "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
+      "timestep_s": 0.001,
+      "gravity": [
+        0,
+        0,
+        -9.81
+      ],
+      "foot_mass_kg": 0.3,
+      "foot_com_m": [
+        -0.02,
+        0,
+        -0.01
+      ],
+      "foot_inertia_kg_m2": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "pitch_mass_kg": 0.05,
+      "crank_mass_kg": 0.2,
+      "rod_mass_kg": 0.05,
+      "joint_damping": 0.5,
+      "motor_damping": 1.0,
+      "motor_armature": 0.01,
+      "kp": 250.0,
+      "kd": 5.0,
+      "motor_torque_limit_Nm": 20.0,
+      "closure_solref": [
+        0.002,
+        1
+      ],
+      "closure_solimp": [
+        0.999,
+        0.9999,
+        0.001
+      ]
+    }
+  },
+  "config_sha256": "1d1ade657d1aec90170e2518c5ae69ec94ab073fea7646ba1879eacf11fadb38",
+  "kinematics": {
+    "samples": 2050,
+    "successful": 2050,
+    "failed": 0,
+    "pitch_range_rad": [
+      -0.8,
+      0.8
+    ],
+    "roll_range_rad": [
+      -0.4,
+      0.4
+    ],
+    "fk_error_rad": {
+      "max": 1.027983254076048e-11,
+      "rms": 1.4520150167740257e-12,
+      "median": 1.1505637413248347e-15
+    },
+    "closure_error_m": {
+      "max": 1.1102230246251565e-16,
+      "rms": 3.5369604657561785e-17,
+      "median": 2.7755575615628914e-17
+    },
+    "jacobian_fd_error": {
+      "max": 1.2474028476816557e-09,
+      "rms": 4.134831089297784e-10,
+      "median": 3.5485892002640185e-10
+    },
+    "condition": {
+      "max": 2.132922277602883,
+      "rms": 1.6287405420862715,
+      "median": 1.6103058623885453
+    },
+    "iterations": {
+      "max": 6.0,
+      "rms": 4.2952043592598566,
+      "median": 4.0
+    },
+    "power_error_W": {
+      "max": 1.7763568394002505e-15,
+      "rms": 4.851882505006484e-16,
+      "median": 2.220446049250313e-16
+    },
+    "cpp_python_max_errors_position_velocity_torque": [
+      1.5543122344752192e-15,
+      1.7763568394002505e-15,
+      1.7763568394002505e-14
+    ],
+    "cpp_roundtrip_max_errors_position_velocity_torque": [
+      1.041883246344355e-11,
+      1.1796452703549676e-11,
+      9.355005659017479e-11
+    ],
+    "runtime_non_realtime_benchmark": {
+      "python_ik_one_ankle": {
+        "median_us": 22.5295,
+        "p95_us": 23.73755
+      },
+      "python_fk_cold_one_ankle": {
+        "median_us": 438.08050000000003,
+        "p95_us": 461.166
+      },
+      "cpp_ik_qvt_both_ankles_via_ctypes": {
+        "median_us": 8.342,
+        "p95_us": 8.671199999999999
+      }
+    }
+  },
+  "workspace": {
+    "grid_pitch_deg": [
+      -70,
+      70,
+      2
+    ],
+    "grid_roll_deg": [
+      -44,
+      44,
+      2
+    ],
+    "samples": 6390,
+    "geometrically_reachable": 5840,
+    "within_assumed_limits": 2070
+  },
+  "dynamics": {
+    "pitch": {
+      "duration_s": 8.0,
+      "evaluation_from_s": 1.0,
+      "samples": 1600,
+      "fk_failures": 0,
+      "warnings": 0,
+      "motor_saturation_fraction": 0.0,
+      "max_raw_torque_Nm": 0.7313899716463073,
+      "L_pitch": {
+        "tracking_rmse_deg": 0.10849561889617482,
+        "tracking_max_deg": 0.1813099468274742,
+        "encoder_fk_rmse_deg": 0.00010691458184188159,
+        "encoder_fk_max_deg": 0.00018545708048378629
+      },
+      "L_roll": {
+        "tracking_rmse_deg": 0.011814600417216983,
+        "tracking_max_deg": 0.019842332334827014,
+        "encoder_fk_rmse_deg": 9.662855022525761e-06,
+        "encoder_fk_max_deg": 1.679964493251848e-05
+      },
+      "R_pitch": {
+        "tracking_rmse_deg": 0.10849561889617482,
+        "tracking_max_deg": 0.1813099468274742,
+        "encoder_fk_rmse_deg": 0.00010691458184188159,
+        "encoder_fk_max_deg": 0.00018545708048378629
+      },
+      "R_roll": {
+        "tracking_rmse_deg": 0.011814600417216983,
+        "tracking_max_deg": 0.019842332334827014,
+        "encoder_fk_rmse_deg": 9.662855022525761e-06,
+        "encoder_fk_max_deg": 1.679964493251848e-05
+      },
+      "max_closure_error_m": 1.8649529971138232e-07,
+      "max_applied_torque_Nm": 0.7313874642912266
+    },
+    "roll": {
+      "duration_s": 8.0,
+      "evaluation_from_s": 1.0,
+      "samples": 1600,
+      "fk_failures": 0,
+      "warnings": 0,
+      "motor_saturation_fraction": 0.0,
+      "max_raw_torque_Nm": 0.4711503640700534,
+      "L_pitch": {
+        "tracking_rmse_deg": 0.03156805375454501,
+        "tracking_max_deg": 0.038685338956247456,
+        "encoder_fk_rmse_deg": 5.388800012182312e-05,
+        "encoder_fk_max_deg": 6.104665234642898e-05
+      },
+      "L_roll": {
+        "tracking_rmse_deg": 0.08961328663112039,
+        "tracking_max_deg": 0.13662295800419527,
+        "encoder_fk_rmse_deg": 0.00012831819109588764,
+        "encoder_fk_max_deg": 0.0001848558581301063
+      },
+      "R_pitch": {
+        "tracking_rmse_deg": 0.03156805375454501,
+        "tracking_max_deg": 0.038685338956247456,
+        "encoder_fk_rmse_deg": 5.388800012182312e-05,
+        "encoder_fk_max_deg": 6.104665234642898e-05
+      },
+      "R_roll": {
+        "tracking_rmse_deg": 0.08961328663112039,
+        "tracking_max_deg": 0.13662295800419527,
+        "encoder_fk_rmse_deg": 0.00012831819109588764,
+        "encoder_fk_max_deg": 0.0001848558581301063
+      },
+      "max_closure_error_m": 1.7820932510715506e-07,
+      "max_applied_torque_Nm": 0.4711500531883023
+    },
+    "coupled": {
+      "duration_s": 8.0,
+      "evaluation_from_s": 1.0,
+      "samples": 1600,
+      "fk_failures": 0,
+      "warnings": 0,
+      "motor_saturation_fraction": 0.0,
+      "max_raw_torque_Nm": 1.5684396509115912,
+      "L_pitch": {
+        "tracking_rmse_deg": 0.14286350631378508,
+        "tracking_max_deg": 0.2441278553603673,
+        "encoder_fk_rmse_deg": 0.00013669220221391673,
+        "encoder_fk_max_deg": 0.00023747378292249266
+      },
+      "L_roll": {
+        "tracking_rmse_deg": 0.16689553229395446,
+        "tracking_max_deg": 0.25254051489292517,
+        "encoder_fk_rmse_deg": 0.0002582606705262592,
+        "encoder_fk_max_deg": 0.0004151410514396936
+      },
+      "R_pitch": {
+        "tracking_rmse_deg": 0.14286350631378508,
+        "tracking_max_deg": 0.2441278553603673,
+        "encoder_fk_rmse_deg": 0.00013669220221391673,
+        "encoder_fk_max_deg": 0.00023747378292249266
+      },
+      "R_roll": {
+        "tracking_rmse_deg": 0.16689553229395446,
+        "tracking_max_deg": 0.25254051489292517,
+        "encoder_fk_rmse_deg": 0.0002582606705262592,
+        "encoder_fk_max_deg": 0.0004151410514396936
+      },
+      "max_closure_error_m": 4.640185710947459e-07,
+      "max_applied_torque_Nm": 1.5684331475115039
+    },
+    "boundary": {
+      "duration_s": 8.0,
+      "evaluation_from_s": 1.0,
+      "samples": 1600,
+      "fk_failures": 0,
+      "warnings": 0,
+      "motor_saturation_fraction": 0.0,
+      "max_raw_torque_Nm": 1.4638364198495584,
+      "L_pitch": {
+        "tracking_rmse_deg": 0.14091067150803832,
+        "tracking_max_deg": 0.22078017437287545,
+        "encoder_fk_rmse_deg": 0.0001515807079978033,
+        "encoder_fk_max_deg": 0.00023583984275177272
+      },
+      "L_roll": {
+        "tracking_rmse_deg": 0.12922590630023945,
+        "tracking_max_deg": 0.19751225319685128,
+        "encoder_fk_rmse_deg": 0.0002607555684128057,
+        "encoder_fk_max_deg": 0.00044789563846858726
+      },
+      "R_pitch": {
+        "tracking_rmse_deg": 0.14091067150803832,
+        "tracking_max_deg": 0.22078017437287545,
+        "encoder_fk_rmse_deg": 0.0001515807079978033,
+        "encoder_fk_max_deg": 0.00023583984275177272
+      },
+      "R_roll": {
+        "tracking_rmse_deg": 0.12922590630023945,
+        "tracking_max_deg": 0.19751225319685128,
+        "encoder_fk_rmse_deg": 0.0002607555684128057,
+        "encoder_fk_max_deg": 0.00044789563846858726
+      },
+      "max_closure_error_m": 4.083669071601755e-07,
+      "max_applied_torque_Nm": 1.463835644196351
+    }
+  },
+  "rendered_animation": true,
+  "verification_checks": {
+    "all_kinematics_solved": true,
+    "fk_error_below_1e-8_rad": true,
+    "jacobian_error_below_1e-6": true,
+    "closure_below_1e-10_m": true,
+    "cpp_python_agreement": true,
+    "dynamic_no_warnings": true,
+    "dynamic_closure_below_1e-4_m": true
+  },
+  "all_checks_passed": true
+}
