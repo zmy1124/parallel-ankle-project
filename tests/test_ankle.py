@@ -15,8 +15,10 @@ class AnkleTests(unittest.TestCase):
 
     def test_closure_fk_and_jacobian(self):
         rng=np.random.default_rng(20261207)
+        limits=self.a.config['assumed_limits_rad']
         for side in ('L','R'):
-            for q in rng.uniform([-.8,-.4],[.8,.4],(100,2)):
+            for q in rng.uniform([limits['pitch'][0],limits['roll'][0]],
+                                 [limits['pitch'][1],limits['roll'][1]],(100,2)):
                 m=self.a.ik(q,side)
                 self.assertLess(max(abs(self.a.closure(q,m,side))),1e-12)
                 np.testing.assert_allclose(self.a.fk(m,side),q,atol=1e-9,rtol=0)
@@ -47,8 +49,11 @@ class AnkleTests(unittest.TestCase):
 
     def test_cross_language_and_power(self):
         rng=np.random.default_rng(4)
+        limits=self.a.config['assumed_limits_rad']
+        lower=[limits[j][0] for j in ('pitch','roll','pitch','roll')]
+        upper=[limits[j][1] for j in ('pitch','roll','pitch','roll')]
         for _ in range(60):
-            q=rng.uniform([-.8,-.4,-.8,-.4],[.8,.4,.8,.4]);v=rng.normal(size=4);tau=rng.normal(size=4)*10
+            q=rng.uniform(lower,upper);v=rng.normal(size=4);tau=rng.normal(size=4)*10
             p=self.a.s_to_p(q,v,tau);cpp=self.cpp.convert(q,v,tau)
             np.testing.assert_allclose(cpp,p,atol=1e-9,rtol=0)
             np.testing.assert_allclose(self.cpp.convert(*p,inverse=False),(q,v,tau),atol=1e-8,rtol=0)

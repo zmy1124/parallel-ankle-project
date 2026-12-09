@@ -1,8 +1,31 @@
 {
   "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
   "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
-  "project_config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
+  "project_config_sha256": "6a536ee6db8e717163bb0575acb1ef5d8d96f6867435691439fc051edea23628",
   "motor_bounds_rad": {
+    "L": [
+      [
+        -1.5,
+        1.5
+      ],
+      [
+        -1.5,
+        1.5
+      ]
+    ],
+    "R": [
+      [
+        -1.5,
+        1.5
+      ],
+      [
+        -1.5,
+        1.5
+      ]
+    ]
+  },
+  "motor_bounds_status": "configured simulation/control assumption; not measured hardware stops",
+  "rearward_90deg_design_bounds_rad": {
     "L": [
       [
         -1.5707963267948966,
@@ -24,7 +47,6 @@
       ]
     ]
   },
-  "motor_bounds_status": "user-specified ±90° crank design constraint; not measured hardware stops",
   "home_crank_tilt_from_rear_horizontal_deg": {
     "L": [
       0.3250640753680082,
@@ -35,7 +57,7 @@
       0.23127188595831719
     ]
   },
-  "old_1p5rad_control_endpoint_rear_distance_mm": {
+  "control_endpoint_rear_distance_mm": {
     "L": [
       [
         4.17430414497052,
@@ -57,16 +79,16 @@
       ]
     ]
   },
-  "derivation": "q in URDF box, analytic home-branch IK exists, |motor|<=pi/2, and crank endpoint remains rearward",
+  "derivation": "q in URDF box, analytic home-branch IK exists, and both motor angles lie within configured bounds",
   "sides": {
     "L": {
       "sample_count": 1962801,
       "grid_step_rad": 0.0011428571428571122,
       "ik_unreachable": 22873,
-      "ik_reachable_but_motor_exceeded": 484,
-      "feasible_with_previous_1p5rad_control_range": 1938189,
-      "feasible_count": 1939444,
-      "feasible_fraction": 0.988100169095084,
+      "ik_reachable_but_motor_exceeded": 1739,
+      "feasible_with_rearward_90deg_design_range": 1939444,
+      "feasible_count": 1938189,
+      "feasible_fraction": 0.9874607767165393,
       "joint_axis_projections_rad": {
         "pitch": [
           -0.8,
@@ -137,10 +159,10 @@
       "sample_count": 1962801,
       "grid_step_rad": 0.0011428571428571122,
       "ik_unreachable": 22873,
-      "ik_reachable_but_motor_exceeded": 484,
-      "feasible_with_previous_1p5rad_control_range": 1938189,
-      "feasible_count": 1939444,
-      "feasible_fraction": 0.988100169095084,
+      "ik_reachable_but_motor_exceeded": 1739,
+      "feasible_with_rearward_90deg_design_range": 1939444,
+      "feasible_count": 1938189,
+      "feasible_fraction": 0.9874607767165393,
       "joint_axis_projections_rad": {
         "pitch": [
           -0.8,

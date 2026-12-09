@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-08T09:39:33.969477+00:00",
+  "generated_utc": "2026-12-09T03:43:22.797009+00:00",
   "environment": {
     "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
     "numpy": "2.4.4",
@@ -74,8 +74,8 @@
         0.8
       ],
       "roll": [
-        -0.4,
-        0.4
+        -0.56,
+        0.56
       ],
       "motor": [
         -1.5,
@@ -108,7 +108,7 @@
       }
     },
     "simulation_assumptions": {
-      "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
+      "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Pitch ±0.8 rad comes from xcbot URDF; Roll ±0.56 rad is a sampled conservative rectangle under the existing ±1.5 rad motor-control assumption, not a measured mechanical stop.",
       "timestep_s": 0.001,
       "gravity": [
         0,
@@ -146,7 +146,7 @@
       ]
     }
   },
-  "config_sha256": "35f11d4ee9663922f36710a4fad75c0650e681ba6dce9d8302b5316c7afe1d49",
+  "config_sha256": "6a536ee6db8e717163bb0575acb1ef5d8d96f6867435691439fc051edea23628",
   "kinematics": {
     "samples": 2050,
     "successful": 2050,
@@ -156,61 +156,61 @@
       0.8
     ],
     "roll_range_rad": [
-      -0.4,
-      0.4
+      -0.56,
+      0.56
     ],
     "fk_error_rad": {
-      "max": 1.027983254076048e-11,
-      "rms": 1.4520150167740257e-12,
-      "median": 1.1505637413248347e-15
+      "max": 1.198730004148274e-11,
+      "rms": 1.3109220424015837e-12,
+      "median": 1.0547118733938987e-15
     },
     "closure_error_m": {
       "max": 1.1102230246251565e-16,
-      "rms": 3.5369604657561785e-17,
+      "rms": 3.5723758825360165e-17,
       "median": 2.7755575615628914e-17
     },
     "jacobian_fd_error": {
-      "max": 1.2474028476816557e-09,
-      "rms": 4.134831089297784e-10,
-      "median": 3.5485892002640185e-10
+      "max": 6.633182891846445e-09,
+      "rms": 4.772955791466586e-10,
+      "median": 3.4544300753225343e-10
     },
     "condition": {
-      "max": 2.132922277602883,
-      "rms": 1.6287405420862715,
-      "median": 1.6103058623885453
+      "max": 6.573256526625184,
+      "rms": 1.7024953544615464,
+      "median": 1.6466445005089525
     },
     "iterations": {
-      "max": 6.0,
-      "rms": 4.2952043592598566,
+      "max": 9.0,
+      "rms": 4.580872214317099,
       "median": 4.0
     },
     "power_error_W": {
       "max": 1.7763568394002505e-15,
-      "rms": 4.851882505006484e-16,
-      "median": 2.220446049250313e-16
+      "rms": 4.841958415039394e-16,
+      "median": 4.440892098500626e-16
     },
     "cpp_python_max_errors_position_velocity_torque": [
-      1.5543122344752192e-15,
-      1.7763568394002505e-15,
+      1.6653345369377348e-15,
+      5.329070518200751e-15,
       1.7763568394002505e-14
     ],
     "cpp_roundtrip_max_errors_position_velocity_torque": [
-      1.041883246344355e-11,
-      1.1796452703549676e-11,
-      9.355005659017479e-11
+      1.2372269875271513e-11,
+      1.6209117381649207e-11,
+      1.0932943439456722e-10
     ],
     "runtime_non_realtime_benchmark": {
       "python_ik_one_ankle": {
-        "median_us": 22.7365,
-        "p95_us": 24.323549999999997
+        "median_us": 24.186500000000002,
+        "p95_us": 25.709599999999995
       },
       "python_fk_cold_one_ankle": {
-        "median_us": 438.7765,
-        "p95_us": 463.407
+        "median_us": 471.01750000000004,
+        "p95_us": 489.3858
       },
       "cpp_ik_qvt_both_ankles_via_ctypes": {
-        "median_us": 8.58,
-        "p95_us": 9.14015
+        "median_us": 8.904499999999999,
+        "p95_us": 9.412649999999998
       }
     }
   },
@@ -227,7 +227,7 @@
     ],
     "samples": 6390,
     "geometrically_reachable": 5840,
-    "within_assumed_limits": 2070
+    "within_assumed_limits": 2970
   },
   "dynamics": {
     "pitch": {

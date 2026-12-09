@@ -159,7 +159,7 @@ def plot(ankle, limits, assumed_motor, intervals, out):
                             Patch(facecolor='#efad65', label='beyond assumed motor range'),
                             Patch(facecolor='#2b9c91', label='within assumed motor range'),
                             Patch(facecolor='none', edgecolor='#193e79', linestyle='--',
-                                  label='previous demo box')],
+                                  label='current simulation box')],
                    loc='lower left', fontsize=7, framealpha=.9)
     axes[0].grid(False)
     labels = ['L upper', 'L lower', 'R upper', 'R lower']
@@ -174,7 +174,7 @@ def plot(ankle, limits, assumed_motor, intervals, out):
         axes[1].text(item['max_deg']+1.5, y-.11, f'{item["max_deg"]:.1f}',
                      ha='left', va='center', fontsize=8)
     axes[1].axvline(np.rad2deg(assumed_motor[0]), color='#d05c38', linestyle='--',
-                    label='assumed ±1.5 rad')
+                    label=f'assumed ±{assumed_motor[1]:g} rad')
     axes[1].axvline(np.rad2deg(assumed_motor[1]), color='#d05c38', linestyle='--')
     axes[1].set(xlim=(-108, 108), ylim=(-.5, 3.5), yticks=range(4), yticklabels=labels,
                 xlabel='Project motor-coordinate angle [deg]',
@@ -187,7 +187,7 @@ def plot(ankle, limits, assumed_motor, intervals, out):
     plt.close(fig)
 
 
-def write_report(out, snapshot, checks, sides, old_sides, assumed_motor):
+def write_report(out, snapshot, checks, sides, current_sides, assumed_motor, current):
     intervals = [item for side in ('L', 'R') for item in sides[side]['intervals']]
     with (out/'xcbot_motor_intervals.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=['side', 'motor', 'min_rad', 'max_rad',
@@ -201,14 +201,16 @@ def write_report(out, snapshot, checks, sides, old_sides, assumed_motor):
               'verified_urdf': checks, 'joint_limits_rad': {side: snapshot[side] for side in ('L','R')},
               'motor_limit_assumption_rad': assumed_motor,
               'motor_envelopes_are': 'sampled IK projections over geometrically reachable poses',
-              'sides': sides, 'previous_demo_box_sides': old_sides}
+              'sides': sides, 'current_simulation_box_sides': current_sides}
     (out/'xcbot_limit_metrics.json').write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')
     lines = ['# xcbot 关节限位映射到并联脚踝电机', '',
              f'来源：`{snapshot["source"]}`，SHA256 `{snapshot["source_sha256"]}`。',
              '该 URDF 把踝关节建成串联 Pitch/Roll；其角度正方向与本项目的 Ry(Pitch) Rx(Roll) 一致。',
              '四个关节均为 Pitch、Roll 各 `[-0.8, +0.8] rad`（约 ±45.84°）。',
-             '原脚踝项目的演示框为 Pitch ±0.8、Roll ±0.4 rad；后者来自旧界面。',
-             '电机 `±1.5 rad`（约 ±85.94°）是原项目控制范围，**未证实是真实电机机械限位**。', '',
+             '原脚踝项目的旧界面为 Pitch ±0.8、Roll ±0.4 rad。'
+             f'当前暂定仿真框为 Pitch {current["pitch"]}、Roll {current["roll"]} rad。',
+             f'电机 `±{assumed_motor[1]:g} rad`（约 ±{np.rad2deg(assumed_motor[1]):.2f}°）是当前控制范围，'
+             '**未证实是真实电机机械限位**。', '',
              '下表采用当前脚踝项目的电机零位与符号约定；尚未和 xcbot 实机编码器零位、方向或减速比标定。', '',
              '![关节盒、机构可达性和电机角度区间](fig5_xcbot_limits.png)', '',
              '| 电机 | 可达姿态的近似最小角 (rad / °) | 近似最大角 (rad / °) |',
@@ -225,15 +227,20 @@ def write_report(out, snapshot, checks, sides, old_sides, assumed_motor):
                      f'步长约 {s["grid_step_deg"]["pitch"]:.3f}°），'
                      f'{s["geometrically_unreachable"]} 个 IK 不可达；'
                      f'{s["reachable_exceeding_assumed_motor_limit"]} 个虽可达、'
-                     '但超出原项目假设的电机 ±1.5 rad。')
-    lines += ['', '## 与原项目演示框对照', '',
-              '原演示框 Pitch `[-0.8,0.8] rad`、Roll `[-0.4,0.4] rad` 的四电机近似区间：', '',
+                     f'但超出当前假设的电机 ±{assumed_motor[1]:g} rad。')
+    lines += ['', '## 当前暂定仿真框', '',
+              f'Pitch `{current["pitch"]} rad`、Roll `{current["roll"]} rad` 的四电机近似区间：', '',
               '| 电机 | 最小角 (°) | 最大角 (°) |', '|---|---:|---:|']
     for side in ('L','R'):
-        for item in old_sides[side]['intervals']:
+        for item in current_sides[side]['intervals']:
             lines.append(f'| {item["side"]} {item["motor"]} | '
                          f'{item["min_deg"]:.2f} | {item["max_deg"]:.2f} |')
-    lines += ['', '在本次网格上，原演示框内所有姿态均解析 IK 可达，也都落在假设电机 ±1.5 rad 内。', '',
+    current_ok = all(current_sides[side]['geometrically_unreachable'] == 0 and
+                     current_sides[side]['reachable_exceeding_assumed_motor_limit'] == 0
+                     for side in ('L', 'R'))
+    lines += ['', ('在本次网格上，当前仿真框内所有姿态均解析 IK 可达，'
+                  f'也都落在假设电机 ±{assumed_motor[1]:g} rad 内。'
+                  if current_ok else '当前仿真框内存在 IK 不可达或超出电机范围的姿态，须收缩限位。'), '',
               '边界上的不可达区域说明不能把 URDF 的整个关节角矩形直接当作本并联机构的工作空间。'
               '由于没有球铰摆角、碰撞和真实执行器止挡，这些区间只用于模型分析与论文图示，'
               '不应直接作为实机驱动命令。', '',
@@ -258,15 +265,15 @@ def main():
     assumed_motor = ankle.config['assumed_limits_rad']['motor']
     sides = {side: summarize_side(ankle, side, snapshot[side], args.grid_size,
                                   assumed_motor) for side in ('L','R')}
-    old = ankle.config['assumed_limits_rad']
-    old_joint_limits = {'pitch': old['pitch'], 'roll': old['roll']}
-    old_sides = {side: summarize_side(ankle, side, old_joint_limits, args.grid_size,
-                                      assumed_motor) for side in ('L','R')}
+    current = ankle.config['assumed_limits_rad']
+    current_joint_limits = {'pitch': current['pitch'], 'roll': current['roll']}
+    current_sides = {side: summarize_side(ankle, side, current_joint_limits, args.grid_size,
+                                          assumed_motor) for side in ('L','R')}
     out = args.output.resolve()/'paper'
     out.mkdir(parents=True, exist_ok=True)
     intervals = [item for side in ('L','R') for item in sides[side]['intervals']]
     plot(ankle, snapshot, assumed_motor, intervals, out)
-    write_report(out, snapshot, checks, sides, old_sides, assumed_motor)
+    write_report(out, snapshot, checks, sides, current_sides, assumed_motor, current)
     print(f'xcbot limits: {out}; IK reachable '
           f'{sides["L"]["geometrically_reachable"]}/{sides["L"]["joint_samples"]} '
           'joint samples per mirrored side')

@@ -8,7 +8,7 @@
 - **桌面交互**：运行 `./run_interactive.sh`。会打开 MuJoCo 视窗和滑块面板。
 - **无窗口演示**：`./run_interactive.sh --headless --duration 2`。
 
-原始源码和原始 XML 已保存在 `backup/before_validation/`，已有的 `build/` 未用于新版本编译；新版本使用 `build_validation/`。
+本机原始源码和 XML 的备份在 `backup/before_validation/`（不入库）；仓库保留可复现的源码和模型。新版本使用 `build_validation/`，不依赖旧 `build/`。
 
 ## 1. 几何来源与统一配置
 
@@ -74,8 +74,8 @@ FK 按论文思路迭代 `q <- q - solve(J, IK(q)-m)`，并增加步长限制与
 | 曲柄 / 推杆质量 | 0.2 / 0.05 kg | 沿用原模型，未标定 |
 | 足部重心 | (-0.02, 0, -0.01) m | 沿用原模型，未标定 |
 | 曲柄/推杆重心 | 相应两端点中点 | 明示的均匀杆近似 |
-| Pitch / Roll 分析限位 | ±0.8 / ±0.4 rad | 来自原 UI 范围，不是已确认机械止挡 |
-| 电机角度范围 | ±1.5 rad | 来自原 control range |
+| Pitch / Roll 暂定仿真限位 | ±0.8 / ±0.56 rad | Pitch 沿用 xcbot URDF；Roll 是按电机 ±1.5 rad 映射得到的保守矩形，不是已确认机械止挡 |
+| 电机角度范围 | ±1.5 rad | 沿用原 control range，即 ±85.94°；未测得真实机械止挡 |
 | 电机力矩限制 | ±20 N·m | 新增的示例仿真假设 |
 | 电机 PD | Kp=250 N·m/rad，Kd=5 N·m·s/rad | 仿真控制设置，包含期望速度前馈 |
 | 积分 / 日志 | 1 kHz / 200 Hz | `implicitfast` + Newton 约束求解 |
@@ -83,9 +83,9 @@ FK 按论文思路迭代 `q <- q - solve(J, IK(q)-m)`，并增加步长限制与
 
 当前不包含接触、自碰撞、关节止挡、齿隙、结构弹性、编码器噪声或制造误差。固定小腿也不是全身承重工况。因此，不应把约 `1e-11 rad` 的数学一致性误差或亚微米的数值闭链残差当作实机精度。电机力矩结果是该假设台架的需求，不是机器人承载能力。
 
-**与 xcbot 的关节限位对照：**`xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf` 中左右脚 Pitch、Roll 均为 `[-0.8,0.8] rad`，轴方向分别为 +Y、+X。项目目前用于自动测试、交互滑块和动态轨迹检查的矩形仍是旧界面的 Pitch ±0.8、Roll ±0.4 rad；电机 ±1.5 rad 也只是原项目控制范围。没有直接把 xcbot 的整个关节角矩形作为并联脚踝的可用区域，因为其中存在解析 IK 不可达点及超出假设电机角度范围的点。[图5与四电机区间](results/paper/xcbot_joint_to_motor.md)将三者分开表示。仓库保存了 URDF 限位值及来源哈希，克隆后无需依赖 xcbot 工作区即可重算。
+**与 xcbot 的关节限位对照：**`xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf` 中左右脚 Pitch、Roll 均为 `[-0.8,0.8] rad`，轴方向分别为 +Y、+X。当前自动测试、交互滑块和仿真分析采用 Pitch ±0.8、Roll ±0.56 rad；旧界面 Roll ±0.4 rad 保留在 Git 历史中。电机 ±1.5 rad 仍是原项目控制范围。xcbot 的整个关节角矩形包含解析 IK 不可达点和超出假设电机角度范围的点。[图5与四电机区间](results/paper/xcbot_joint_to_motor.md)给出正向映射。仓库保存了 URDF 限位值及来源哈希，克隆后无需依赖 xcbot 工作区即可重算。
 
-按项目负责人补充的机构约束，Pitch=Roll=0 时曲柄向后近似水平、电机角为零；电机相对零位转动不超过 ±90°，曲柄端点还需保持在电机轴后方。此前控制范围 ±1.5 rad 即 ±85.94°，比 90° 小 4.06°。现有 B0-A 坐标使上、下曲柄的零位分别偏离水平约 0.325°、0.231°，因此严格后半平面对应的电机范围略不对称。按该约束反推到 URDF 方框后，关节的**逐轴投影**仍为 ±0.8 rad，但边角并非全部可行；见[图6与双脚共同的安全矩形](results/paper/motor_to_joint.md)。保持 Pitch ±0.8 rad 时，Roll 的中心矩形上限约为 ±0.570 rad；带网格余量的仿真限位可暂用 Roll ±0.56 rad。旧 ±1.5 rad UI/控制范围仍保留，未自动改写 xcbot URDF；这套几何约束也尚未用实机止挡和碰撞数据验证。
+按电机 ±1.5 rad 与当前几何反推到 URDF 方框后，两个关节的**逐轴投影**仍为 ±0.8 rad，但边角并非全部可行；见[图6与双脚共同的可行矩形](results/paper/motor_to_joint.md)。保持 Pitch ±0.8 rad 时，Roll 的中心矩形边界约为 ±0.570 rad，当前配置取 ±0.56 rad 留出网格余量。项目负责人提出的“电机零位对应曲柄向后水平、转角不超过 ±90° 且曲柄始终在后半平面”是更宽的机构设计条件，单独列作对照；±1.5 rad = ±85.94°。现有 B0-A 坐标使上、下曲柄零位偏离水平约 0.325°、0.231°。没有改写 xcbot URDF，也没有将这些数值称为实机机械止挡。
 
 现有 `model/meshes/*.STL` 未提供可靠的装配变换和质量属性，未将其强行配准；可视化采用与连接点严格一致的杆件和足板示意模型。
 
@@ -134,6 +134,8 @@ python/CustomParallelAnkle.py    Python IK/FK/Jacobian/QVT
 python/ankle_simulation.py       MJCF 生成器、参考轨迹、物理推进
 python/interactive_sim.py        显式模式切换与滑块
 scripts/run_validation.py       扫描、轨迹、图表、报告
+scripts/analyze_xcbot_limits.py  URDF 关节范围映射到电机角度（图5）
+scripts/derive_joint_limits.py   电机角度范围反推二维关节可行域（图6）
 scripts/generate_geometry_header.py  CMake 的几何头文件生成步骤
 tests/test_ankle.py              独立几何、差分、功率与动力学检查
 results/                        PNG/GIF/CSV/JSON/HTML/Markdown
@@ -151,9 +153,9 @@ venv/bin/python -m pip install -r requirements-validation.txt
 若已经有满足依赖的 Python 环境，可设置 `ANKLE_PYTHON=/path/to/python`。脚本优先使用 `venv/bin/python`，否则使用 `python3`。版本见 `requirements-validation.txt` 和每次报告的 `environment` 字段。
 
 ```bash
-# 不依赖当前工作目录：
-/home/zmy/Parallel_Ankle_Project/run_validation.sh
-/home/zmy/Parallel_Ankle_Project/run_interactive.sh
+# 在克隆后的仓库根目录：
+./run_validation.sh
+./run_interactive.sh
 
 # 指定自己的 Python 环境：
 ANKLE_PYTHON=/path/to/python ./run_validation.sh
@@ -162,9 +164,9 @@ ANKLE_PYTHON=/path/to/python ./run_validation.sh
 ./run_validation.sh --duration 12
 ```
 
-`run_validation.sh` 还会更新 `results/paper/` 中的五张论文用 PDF/PNG、映射 CSV、误差敏感性 CSV、xcbot 电机角范围及中文图注。仅想从已有 CSV 重绘前四张图时运行 `venv/bin/python scripts/make_paper_figures.py`；单独计算图5时运行 `venv/bin/python scripts/analyze_xcbot_limits.py`。后者可用 `--urdf /path/to/xcbot_v14.urdf` 额外核对源 URDF。`--output` 可传自定义结果目录。
+`run_validation.sh` 还会更新 `results/paper/` 中的六张论文用 PDF/PNG、映射 CSV、误差敏感性 CSV、xcbot 电机角范围和反推关节区域的中文图注。仅想从已有 CSV 重绘前四张图时运行 `venv/bin/python scripts/make_paper_figures.py`；图5、图6分别运行 `venv/bin/python scripts/analyze_xcbot_limits.py` 与 `venv/bin/python scripts/derive_joint_limits.py`。图5脚本可用 `--urdf /path/to/xcbot_v14.urdf` 额外核对源 URDF。`--output` 可传自定义结果目录。
 
-本目录已整理为本地 Git 仓库，默认分支 `main`。虚拟环境、构建目录及原始备份不入库。原始 `model/meshes/` STL 没有用于此仿真，且来源/再发布权限尚未核实，所以留在本机并由 `.gitignore` 排除。GitHub 远程仓库地址和许可方式由项目负责人在推送前确定。
+本目录已整理为本地 Git 仓库，默认分支 `main`，已配置 `origin`。推送时运行 `git push -u origin main`，再把仓库链接交给师兄。虚拟环境、构建目录及原始备份不入库。原始 `model/meshes/` STL 没有用于此仿真，留在本机并由 `.gitignore` 排除。
 
 无显示器验证默认 `MUJOCO_GL=egl`。不支持 EGL 的机器可安装 OSMesa 并设置 `MUJOCO_GL=osmesa`；桌面交互需要可用显示器及 Matplotlib GUI 后端。静态 HTML 可直接在浏览器打开，不依赖 CDN 或服务端。
 

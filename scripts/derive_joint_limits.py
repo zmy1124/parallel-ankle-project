@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive joint-space feasible sets from rearward ±90° crank travel and IK.
+"""Derive joint-space feasible sets from configured motor limits and home-branch IK.
 
 The result is a sampled kinematic preimage, not certified physical joint stops.
 """
@@ -88,21 +88,22 @@ def centered_boxes(feasible, axis):
             for name, (i, j) in picks.items()}
 
 
-def analyze(ankle, side, axis, motor_bounds, old_control):
+def analyze(ankle, side, axis, motor_bounds, comparison_bounds):
     pitch, roll, motors, ik_ok = motor_grid(ankle, side, axis, axis)
     verify_grid(ankle, side, pitch, roll, motors, ik_ok)
     bounds = np.asarray(motor_bounds)
     motor_ok = np.all((motors >= bounds[:, 0, None, None]) &
                       (motors <= bounds[:, 1, None, None]), axis=0)
-    old_ok = np.all((motors >= old_control[0]) &
-                    (motors <= old_control[1]), axis=0)
+    comparison = np.asarray(comparison_bounds)
+    comparison_ok = np.all((motors >= comparison[:, 0, None, None]) &
+                           (motors <= comparison[:, 1, None, None]), axis=0)
     feasible = ik_ok & motor_ok
     summary = {
         'sample_count': int(feasible.size),
         'grid_step_rad': float(axis[1]-axis[0]),
         'ik_unreachable': int(np.count_nonzero(~ik_ok)),
         'ik_reachable_but_motor_exceeded': int(np.count_nonzero(ik_ok & ~motor_ok)),
-        'feasible_with_previous_1p5rad_control_range': int(np.count_nonzero(ik_ok & old_ok)),
+        'feasible_with_rearward_90deg_design_range': int(np.count_nonzero(ik_ok & comparison_ok)),
         'feasible_count': int(np.count_nonzero(feasible)),
         'feasible_fraction': float(np.mean(feasible)),
         'joint_axis_projections_rad': {
@@ -165,73 +166,65 @@ def plot(states, axis, boxes, old, output):
         ax.add_patch(Rectangle((-p, -r), 2*p, 2*r, fill=False,
                                edgecolor='#222222', linewidth=1.1, linestyle=':'))
         ax.set(xlabel='Pitch [deg]', ylabel='Roll [deg]',
-               title=f'{side} ankle: rearward ±90° → joint domain')
+               title=f'{side} ankle: motor limit → joint domain')
         ax.grid(False)
     fig.legend(handles=[Patch(facecolor='#e3e8ef', label='IK unreachable'),
-                        Patch(facecolor='#e79a65', label='crank travel exceeded'),
-                        Patch(facecolor='#279a89', label='IK + crank feasible'),
+                        Patch(facecolor='#e79a65', label='motor range exceeded'),
+                        Patch(facecolor='#279a89', label='IK + motor feasible'),
                         Patch(facecolor='none', edgecolor='#173d78', label='full-pitch box'),
                         Patch(facecolor='none', edgecolor='#713899', linestyle='--',
                               label='max-area centered box'),
                         Patch(facecolor='none', edgecolor='#222222', linestyle=':',
-                              label='previous demo box')],
+                              label='current simulation box')],
                loc='lower center', ncol=3, fontsize=8, bbox_to_anchor=(.5, .015))
     fig.savefig(output/'fig6_motor_to_joint.pdf', bbox_inches='tight')
     fig.savefig(output/'fig6_motor_to_joint.png', bbox_inches='tight')
     plt.close(fig)
 
 
-def write_report(output, snapshot, motor_bounds, summaries, common_boxes, recommended,
-                 motor_only_example, home_tilt_deg, old_control_rear_mm, old):
+def write_report(output, snapshot, motor_bounds, rear90_bounds, summaries, common_boxes,
+                 recommended, motor_only_example, home_tilt_deg, control_rear_mm, current):
     data = {'source': snapshot['source'], 'source_sha256': snapshot['source_sha256'],
             'project_config_sha256': hashlib.sha256((ROOT/'config/ankle_geometry.json').read_bytes()).hexdigest(),
             'motor_bounds_rad': motor_bounds,
-            'motor_bounds_status': 'user-specified ±90° crank design constraint; not measured hardware stops',
+            'motor_bounds_status': 'configured simulation/control assumption; not measured hardware stops',
+            'rearward_90deg_design_bounds_rad': rear90_bounds,
             'home_crank_tilt_from_rear_horizontal_deg': home_tilt_deg,
-            'old_1p5rad_control_endpoint_rear_distance_mm': old_control_rear_mm,
-            'derivation': 'q in URDF box, analytic home-branch IK exists, |motor|<=pi/2, and crank endpoint remains rearward',
+            'control_endpoint_rear_distance_mm': control_rear_mm,
+            'derivation': 'q in URDF box, analytic home-branch IK exists, and both motor angles lie within configured bounds',
             'sides': summaries, 'common_centered_boxes': common_boxes,
             'recommended_simulation_box_check': recommended,
             'motor_only_counterexample': motor_only_example}
     (output/'motor_to_joint_metrics.json').write_text(json.dumps(data, indent=2, ensure_ascii=False)+'\n')
     left = summaries['L']
+    motor_abs = motor_bounds['L'][0][1]
+    motor_deg = np.rad2deg(motor_abs)
     lines = ['# 电机角度范围反推脚踝关节工作区域', '',
-             '本结果以 Pitch=Roll=0 为电机零位，曲柄向后近似水平。'
-             '用户给定的设计条件是每个电机相对零位不超过 ±90°，且曲柄端点始终位于电机轴后方。'
-             '电机 ±1.5 rad = ±85.94° 是此前 UI/控制范围，距 90° 尚有 4.06°，不是新的机械止挡。',
-             f'在旧 ±1.5 rad 的四电机两个端点处，曲柄端点沿 X 仍位于电机轴后方 '
-             f'{min(value for side_values in old_control_rear_mm.values() for pair in side_values for value in pair):.2f}–'
-             f'{max(value for side_values in old_control_rear_mm.values() for pair in side_values for value in pair):.2f} mm；'
-             '这相当于从向后近水平摆到接近竖直。',
-             f'当前 B0-A 向量并非严格水平：上、下曲柄分别偏离后向水平约 '
-             f'{home_tilt_deg["L"][0]:.3f}°、{home_tilt_deg["L"][1]:.3f}°。'
-             '因此严格的后半平面条件使四个电机的角度上下界略微不对称。', '',
-             '| 电机 | 后半平面 ∩ ±90° 允许角度 (rad) | 角度 (°) |',
-             '|---|---:|---:|']
-    for side in ('L', 'R'):
-        for i, name in enumerate(('upper', 'lower')):
-            lo, hi = motor_bounds[side][i]
-            lines.append(f'| {side} {name} | [{lo:.6f}, {hi:.6f}] | '
-                         f'[{np.rad2deg(lo):.3f}, {np.rad2deg(hi):.3f}] |')
-    lines += ['', '以下计算集合为 `{q ∈ xcbot URDF 关节盒 | IK(q) 存在，'
-              '且该脚的两个曲柄满足上述角度与后半平面条件}`。'
-              '这仍是设计运动范围，没有计入球铰摆角、碰撞、减速器或真实编码器标定。', '',
+             f'本次交接采用项目配置的电机控制范围 `[-{motor_abs:g},+{motor_abs:g}] rad`'
+             f'（±{motor_deg:.2f}°），'
+             '以 Pitch=Roll=0 时的电机角为零。曲柄此时指向后方、近似水平；'
+             f'上、下曲柄依现有连接点坐标分别偏离水平 {home_tilt_deg["L"][0]:.3f}°、'
+             f'{home_tilt_deg["L"][1]:.3f}°。',
+             f'在 ±{motor_abs:g} rad 的四电机两个端点处，曲柄端点沿 X 仍位于电机轴后方 '
+             f'{min(value for side_values in control_rear_mm.values() for pair in side_values for value in pair):.2f}–'
+             f'{max(value for side_values in control_rear_mm.values() for pair in side_values for value in pair):.2f} mm。'
+             f'该范围比 ±90° 每侧少 {90-motor_deg:.2f}°。',
+             '下列反推限定在 xcbot URDF 的候选关节方框内：'
+             f'`{{q | IK(q) 存在，且该脚两个电机角均在 [-{motor_abs:g},+{motor_abs:g}] rad}}`。'
+             f'电机 ±{motor_abs:g} rad 是当前仿真/控制假设，不是已测得的机械止挡；'
+             '没有计入球铰摆角、碰撞、减速器和实机编码器标定。', '',
              '仅凭电机角范围无法推出唯一的全局关节机械限位：'
              f'例如令 Pitch=0、Roll=π rad，左脚电机角约为 '
              f'`[{motor_only_example["L"][0]:.3f}, {motor_only_example["L"][1]:.3f}] rad`，'
-             '仍处于上述角度与后半平面条件内，但足部已经翻转，不能当作实机可用姿态。'
+             f'仍处于 ±{motor_abs:g} rad 内，但足部已经翻转，不能当作实机可用姿态。'
              '因此下面的“反推”明确限定在 xcbot URDF 的候选关节方框内。', '',
              '![从电机约束反推的关节可行域](fig6_motor_to_joint.png)', '',
              '## 直接结论', '',
              f'- 左脚 {left["sample_count"]:,} 个 URDF 姿态网格点中，'
-             f'{left["feasible_count"]:,} 个同时满足解析 IK 和曲柄设计条件；'
+             f'{left["feasible_count"]:,} 个同时满足解析 IK 和电机 ±{motor_abs:g} rad；'
              f'{left["ik_unreachable"]:,} 个 IK 不可达，'
-             f'{left["ik_reachable_but_motor_exceeded"]:,} 个超出曲柄设计条件。'
+             f'{left["ik_reachable_but_motor_exceeded"]:,} 个超出电机角范围。'
              '右脚计数相同，图形沿 Roll 镜像。',
-             f'- 若沿用旧 ±1.5 rad 控制范围，可行点为 '
-             f'{left["feasible_with_previous_1p5rad_control_range"]:,} 个；'
-             '放宽至 ±90° 并要求曲柄在后半平面后，增加的可行点集中在 URDF 边缘，'
-             '下表的中心矩形限位保持不变。',
              '- 两轴单独投影仍各为 `[-0.8,0.8] rad`。这**不表示**整个 ±0.8 × ±0.8 矩形可用；'
              '例如左脚 Pitch=-0.8、Roll=+0.8 rad 的解析 IK 不可达。',
              f'- 网格步长约 `{left["grid_step_rad"]:.6f} rad`。以下矩形均为网格近似，'
@@ -245,18 +238,23 @@ def write_report(output, snapshot, motor_bounds, summaries, common_boxes, recomm
         box = common_boxes[key]
         lines.append(f'| {label} | ±{box["pitch_abs_rad"]:.3f} / ±{box["pitch_abs_deg"]:.2f} | '
                      f'±{box["roll_abs_rad"]:.3f} / ±{box["roll_abs_deg"]:.2f} | '
-                     '框内采样姿态均满足 IK 和曲柄设计条件 |')
-    lines += ['', f'原演示范围 Pitch ±{old["pitch"][1]:.1f}、Roll ±{old["roll"][1]:.1f} rad '
-              '已在此前密集网格中全部通过。若只为仿真设置独立的 Pitch/Roll 限位，'
-              f'并希望保留 Pitch ±0.8 rad，可把 Roll **暂取 ±{recommended["roll_abs_rad"]:.2f} rad** '
-              f'作为有网格余量的仿真值；双脚各 {recommended["grid_size_per_axis"]}² 个更密网格点'
-              '均通过检查，'
-              '其成立仍以当前几何和给定曲柄运动约束为前提。', '',
+                     f'框内采样姿态均满足 IK 和电机 ±{motor_abs:g} rad |')
+    lines += ['', f'当前配置采用 Pitch ±{current["pitch"][1]:.2f}、'
+              f'Roll ±{current["roll"][1]:.2f} rad。'
+              f'该矩形在双脚各 {recommended["grid_size_per_axis"]}² 个更密网格点上均通过检查；'
+              f'保持 Pitch ±0.8 rad 时网格边界约为 Roll ±'
+              f'{common_boxes["preserve_urdf_pitch"]["roll_abs_rad"]:.3f} rad，'
+              f'当前 ±{recommended["roll_abs_rad"]:.2f} rad 留有采样余量。', '',
+              f'若将来放宽至项目负责人给出的曲柄 ±90° 且始终在后半平面的设计条件，'
+              f'同一 URDF 方框内可行采样点变为 '
+              f'{left["feasible_with_rearward_90deg_design_range"]:,} 个；'
+              '中心矩形上限在本次网格分辨率下不变。该设计条件的四电机精确角界已保存在指标 JSON 中，'
+              f'与当前 ±{motor_abs:g} rad 仿真限位分开记录。', '',
               '更准确的控制方式是保留二维条件 `IK(q)` 可解且每个 `m_i` 均在允许区间，'
               '不要只用逐轴最大最小值判定。电机角度方形中的所有组合也不一定都对应'
               '同一装配分支下的有效足部姿态。', '',
               '重算：`venv/bin/python scripts/derive_joint_limits.py`。'
-              '如获得实测电机角度、减速比和零位，应更新运动约束并重算。', '']
+              '如获得实测电机角度、减速比和零位，应先更新配置，再重算。', '']
     (output/'motor_to_joint.md').write_text('\n'.join(lines))
 
 
@@ -270,9 +268,11 @@ def main():
         raise ValueError('grid-size must be odd and >=3')
     ankle = CustomParallelAnkle()
     snapshot = ankle.config['xcbot_urdf_joint_limits_rad']
-    motor_bounds, home_tilt_deg = {}, {}
+    rear90_bounds, home_tilt_deg = {}, {}
     for side in ('L', 'R'):
-        motor_bounds[side], home_tilt_deg[side] = rear_motor_bounds(ankle, side)
+        rear90_bounds[side], home_tilt_deg[side] = rear_motor_bounds(ankle, side)
+    configured_motor = ankle.config['assumed_limits_rad']['motor']
+    motor_bounds = {side: [configured_motor, configured_motor] for side in ('L', 'R')}
     axis = np.linspace(*snapshot['L']['pitch'], args.grid_size)
     if any(snapshot[side]['pitch'] != snapshot[side]['roll'] or
            snapshot[side]['pitch'] != snapshot['L']['pitch'] for side in ('L', 'R')):
@@ -280,23 +280,23 @@ def main():
     summaries, states = {}, {}
     for side in ('L', 'R'):
         summaries[side], states[side] = analyze(ankle, side, axis, motor_bounds[side],
-                                               ankle.config['assumed_limits_rad']['motor'])
+                                               rear90_bounds[side])
     common = (states['L'] == 2) & (states['R'] == 2)
     common_boxes = centered_boxes(common, axis)
-    pitch_abs = common_boxes['preserve_urdf_pitch']['pitch_abs_rad']
-    roll_abs = float(np.floor((common_boxes['preserve_urdf_pitch']['roll_abs_rad']-.005)*100)/100)
-    recommended = check_recommended_box(ankle, motor_bounds, pitch_abs, roll_abs)
+    current = ankle.config['assumed_limits_rad']
+    if current['pitch'][0] != -current['pitch'][1] or current['roll'][0] != -current['roll'][1]:
+        raise ValueError('Current box validation expects symmetric joint limits')
+    recommended = check_recommended_box(ankle, motor_bounds,
+                                        current['pitch'][1], current['roll'][1])
     motor_only_example = {side: ankle.ik([0., np.pi], side).tolist() for side in ('L', 'R')}
-    old_control = ankle.config['assumed_limits_rad']['motor']
-    old_control_rear_mm = {
-        side: [[rear_distance_mm(ankle, side, i, angle) for angle in old_control]
+    control_rear_mm = {
+        side: [[rear_distance_mm(ankle, side, i, angle) for angle in configured_motor]
                for i in range(2)] for side in ('L', 'R')}
     output = args.output.resolve()/'paper'
     output.mkdir(parents=True, exist_ok=True)
     plot(states, axis, common_boxes, ankle.config['assumed_limits_rad'], output)
-    write_report(output, snapshot, motor_bounds, summaries, common_boxes, recommended,
-                 motor_only_example, home_tilt_deg, old_control_rear_mm,
-                 ankle.config['assumed_limits_rad'])
+    write_report(output, snapshot, motor_bounds, rear90_bounds, summaries, common_boxes,
+                 recommended, motor_only_example, home_tilt_deg, control_rear_mm, current)
     print(f'Motor-to-joint: {output}; common full-pitch Roll ±'
           f'{common_boxes["preserve_urdf_pitch"]["roll_abs_rad"]:.3f} rad '
           f'on {args.grid_size}×{args.grid_size} grid')

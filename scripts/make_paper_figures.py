@@ -42,8 +42,9 @@ def read_csv(path):
 
 
 def mapping_figure(ankle, paper):
-    pitch = np.linspace(-0.8, 0.8, 161)
-    roll = np.linspace(-0.4, 0.4, 161)
+    limits = ankle.config['assumed_limits_rad']
+    pitch = np.linspace(*limits['pitch'], 161)
+    roll = np.linspace(*limits['roll'], 161)
     curves = ((pitch, 0, 'Pitch [deg]'), (roll, 1, 'Roll [deg]'))
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.75), constrained_layout=True)
     data = []
@@ -265,7 +266,9 @@ def write_paper_summary(paper, metrics, comparison, robustness):
               '误差是估计姿态与生成姿态之间的二维角度向量范数。'
               '它说明模型参数误差的影响，不预测当前样机精度。', '',
         '图5：xcbot URDF 关节限位映射到电机角度的图和表，见 `xcbot_joint_to_motor.md`；'
-        '它由 `scripts/analyze_xcbot_limits.py` 单独生成。', '',
+        '它由 `scripts/analyze_xcbot_limits.py` 单独生成。',
+        '图6：以当前电机 ±1.5 rad 范围反推关节可行域和安全矩形，见 `motor_to_joint.md`；'
+        '它由 `scripts/derive_joint_limits.py` 单独生成。', '',
         '图中的 PDF 是可缩放的矢量文件；PNG 用于预览。'
               '修改几何或仿真设置后运行 `./run_validation.sh` 重新生成全部结果。', '']
     (paper/'paper_summary.md').write_text('\n'.join(lines))

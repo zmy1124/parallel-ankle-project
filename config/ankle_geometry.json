@@ -9,7 +9,7 @@
   ],
   "right_mirror": [1, -1, 1],
   "motor_directions": {"L": [-1, 1], "R": [1, -1]},
-  "assumed_limits_rad": {"pitch": [-0.8, 0.8], "roll": [-0.4, 0.4], "motor": [-1.5, 1.5]},
+  "assumed_limits_rad": {"pitch": [-0.8, 0.8], "roll": [-0.56, 0.56], "motor": [-1.5, 1.5]},
   "xcbot_urdf_joint_limits_rad": {
     "source": "xcbot_ws/src/xcbot_kinematics/urdf/xcbot_v14.urdf",
     "source_sha256": "62f2b128856c45967070cb6b3b6ee4415c21335ab9cb4fb61314d11b2763efd3",
@@ -18,7 +18,7 @@
     "R": {"pitch": [-0.8, 0.8], "roll": [-0.8, 0.8]}
   },
   "simulation_assumptions": {
-    "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Angle limits retain old UI/control ranges.",
+    "description": "Fixed shanks, no contact/collision, ideal rigid links, no identified backlash/compliance/friction. Inertias and gains are simulation settings, not measured hardware data. Pitch ±0.8 rad comes from xcbot URDF; Roll ±0.56 rad is a sampled conservative rectangle under the existing ±1.5 rad motor-control assumption, not a measured mechanical stop.",
     "timestep_s": 0.001, "gravity": [0, 0, -9.81],
     "foot_mass_kg": 0.3, "foot_com_m": [-0.02, 0, -0.01], "foot_inertia_kg_m2": [0.001, 0.001, 0.001],
     "pitch_mass_kg": 0.05, "crank_mass_kg": 0.2, "rod_mass_kg": 0.05,
